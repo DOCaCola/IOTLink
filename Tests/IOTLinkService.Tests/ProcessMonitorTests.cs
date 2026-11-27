@@ -110,6 +110,7 @@ namespace IOTLinkService.Tests
                 service.Init(manager);
                 service.Raise_OnMQTTDisconnected(this, null);
                 var entities = manager.Discovery;
+                Assert.AreEqual("MB", entities["app_MemoryUsed"].Options.Unit);
                 CollectionAssert.AreEquivalent(new[] { "app", "app_MemoryUsed", "app_ProcessorUsage", "app_Uptime", "app_FullScreen", "meeting" }, entities.Keys.ToArray());
                 foreach (var (id, entity) in entities)
                 {
@@ -158,6 +159,16 @@ namespace IOTLinkService.Tests
                 Assert.AreEqual("ON", (string)basic.Payload["state"]);
                 Assert.AreEqual("42", (string)basic.Payload["details"]["Id"]);
                 Assert.IsNull(basic.Payload["details"]["FullScreen"]);
+
+                var reloadedPath = Path.Combine(directory.FullName, "gigabytes.yaml");
+                File.WriteAllText(reloadedPath, "formats: { memoryFormat: 'GB:2' }" + Environment.NewLine +
+                    File.ReadAllText(Path.Combine(directory.FullName, "config.yaml")));
+                service.ApplyConfiguration(ConfigurationManager.GetInstance().GetConfiguration(reloadedPath));
+                process.MemoryUsed = 3328L << 20;
+                Poll();
+                Reply(manager.Requests["app"]);
+                Assert.AreEqual("GB", entities["app_MemoryUsed"].Options.Unit);
+                Assert.AreEqual("3.25", (string)manager.Snapshots.Last().Payload["details"]["MemoryUsed"]);
             }
             finally
             {
@@ -179,7 +190,7 @@ namespace IOTLinkService.Tests
             public readonly Dictionary<string, (string Topic, HassDiscoveryOptions Options)> Discovery = new();
             public readonly Dictionary<string, JObject> Requests = new();
             public readonly ConcurrentQueue<(string Topic, JObject Payload)> Snapshots = new();
-            public void PublishDiscoveryMessage(ServiceAddon sender, string topic, string prefix, HassDiscoveryOptions options) => Discovery.Add(options.Id, (topic, options));
+            public void PublishDiscoveryMessage(ServiceAddon sender, string topic, string prefix, HassDiscoveryOptions options) => Discovery[options.Id] = (topic, options);
             public void PublishRetainedMessage(ServiceAddon sender, string topic, string message) => Snapshots.Enqueue((topic, JObject.Parse(message)));
             public void SendAgentRequest(ServiceAddon sender, dynamic addonData, string username = null) => Requests[(string)addonData.monitorName] = JObject.FromObject((object)addonData);
             public void PublishMessage(ServiceAddon sender, string topic, string message) => Assert.Fail("Unexpected unretained state");

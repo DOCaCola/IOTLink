@@ -26,6 +26,7 @@ namespace IOTLinkAddon.Service
         private readonly object _configurationLock = new object();
         private string _configPath;
         private Configuration _config;
+        private SizeFormat _memoryFormat;
 
         private volatile List<ProcessMonitor> _monitors = new List<ProcessMonitor>();
 
@@ -77,6 +78,7 @@ namespace IOTLinkAddon.Service
             lock (_snapshotLock)
             {
                 _config = configuration;
+                _memoryFormat = new SizeFormat(configuration?.GetValue("formats:memoryFormat", "MB") ?? "MB");
                 _monitors = MonitorConfig.GetEnabledMonitors(_config)
                     .Select(config => new ProcessMonitor { Name = config.Key, Config = config }).ToList();
                 _monitorCounter = 0;
@@ -158,7 +160,7 @@ namespace IOTLinkAddon.Service
                 Id = id,
                 Name = name,
                 Icon = "mdi:memory",
-                Unit = "MB",
+                Unit = _memoryFormat.Unit,
                 ValueTemplate = "{{ (value_json.details or {}).get('MemoryUsed') }}",
                 Component = HomeAssistantComponent.Sensor
             };
@@ -526,7 +528,7 @@ namespace IOTLinkAddon.Service
                 Windows = processInfo.Windows,
                 ClassNames = processInfo.ClassNames,
                 ProcessorUsage = hasAgentDetails ? processInfo.ProcessorUsage.ToString(CultureInfo.InvariantCulture) : null,
-                MemoryUsed = hasAgentDetails ? FormatSizeObject(processInfo.MemoryUsed) : null,
+                MemoryUsed = hasAgentDetails ? _memoryFormat.Convert(processInfo.MemoryUsed).ToString(CultureInfo.InvariantCulture) : null,
             };
 
             pi.Status = processInfo.Status.ToString();
@@ -534,18 +536,6 @@ namespace IOTLinkAddon.Service
             pi.Uptime = FormatUptime(uptime);
 
             return pi;
-        }
-
-        private string FormatSizeObject(object value)
-        {
-            long sizeInBytes = MathHelper.ToLong(value, 0L);
-            string formatStr = _config.GetValue("formats:memoryFormat", "MB");
-
-            string format = formatStr.Contains(":") ? formatStr.Split(':')[0] : formatStr;
-            int roundDigits = formatStr.Contains(":") ? MathHelper.ToInteger(formatStr.Split(':')[1]) : 0;
-
-            double size = UnitsHelper.ConvertSize(sizeInBytes, format);
-            return Math.Round(size, roundDigits).ToString(CultureInfo.InvariantCulture);
         }
 
         private string FormatDateObject(object value)
