@@ -5,7 +5,7 @@
 #define APP_AGENT_NAME   "IOTLinkAgent.exe"
 #define APP_SERVICE_NAME "IOTLinkService.exe"
 #define APP_SETTINGS_NAME "IOTLinkSettings.exe"
-#define APP_VERSION      "3.0.0"
+#define APP_VERSION      "3.1.0"
 #ifndef StageDir
 #error Build the installer with Build-Installer.ps1
 #endif

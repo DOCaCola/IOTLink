@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0](https://github.com/DOCaCola/IOTLink/releases/tag/v3.1.0) - 2026-11-30
+
 - Added **IOT Link Settings**, a Start menu app for editing engine and add-on settings. It offers forms with validation, a YAML editor, add-on switches, service start, stop and restart, an MQTT connection test, and live MQTT and agent status from the service. Saving keeps comments and formatting and leaves the previous version as a `.bak` file.
 - Add-ons can ship a `config.schema.json` next to `config.yaml` to get a settings form. WindowsMonitor and ProcessMonitor include one. ProcessMonitor monitors can be added from the bundled templates, and process names can be picked from running processes.
 - Changing a file included with `!include`, such as a ProcessMonitor template, now reloads the configuration.
