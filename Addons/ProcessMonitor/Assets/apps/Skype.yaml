@@ -12,9 +12,6 @@
 #   advancedMode:     Enable HA Auto Discovery for advanced stats (MEM, CPU, etc).
 #   displayName:      Display Name used for HA Auto Discovery.
 #   cacheable:        Enable/Disable caching monitor values.
-#   grouped:          Group similar processes information.
-#     true:    All similar processes information (memory, cpu, etc) grouped.
-#     false:   Consider only the first process found.
 #   interval:         Interval for refreshing this information.
 #   compareType:      Comparison used to match windows and classnames.
 #     0:       Should MATCH ALL windows AND MATCH ALL classnames
@@ -36,6 +33,5 @@ configs:
   advancedMode: false
   displayName: Skype
   cacheable: true
-  grouped: true
   compareType: 0
   interval: 10

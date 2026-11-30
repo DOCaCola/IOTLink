@@ -23,6 +23,7 @@ namespace IOTLinkAPI.Common.Yaml
             {
                 string fileName = scalar.Value;
                 string includePath = Path.Combine(_options.DirectoryName, fileName);
+                _options.IncludedFiles.Add(Path.GetFullPath(includePath));
 
                 using (var includedFile = File.OpenText(includePath))
                 {

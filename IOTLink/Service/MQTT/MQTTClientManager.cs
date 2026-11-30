@@ -2,6 +2,7 @@ using IOTLinkAPI.Configs;
 using IOTLinkAPI.Helpers;
 using IOTLinkAPI.Platform.Events.MQTT;
 using IOTLinkAPI.Platform.HomeAssistant;
+using IOTLinkAPI.Platform.WebSocket;
 using MQTTnet;
 using MQTTnet.Extensions.ManagedClient;
 using System;
@@ -136,6 +137,22 @@ namespace IOTLinkService.Service.MQTT
                     LoggerHelper.Error("MQTTClientManager::PublishMessage('{0}', '{1}') -> {2}", addonTopic, message, ex.Message);
                     _publishFailed = true;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Broker connection state for local status displays.
+        /// </summary>
+        internal ServiceStatus GetStatus()
+        {
+            lock (publishLock)
+            {
+                return new ServiceStatus
+                {
+                    MqttConnected = _mqttClient != null && _mqttClient.IsConnected(),
+                    Broker = _mqttClient?.GetBrokerInfo(),
+                    TopicPrefix = _mqttClient?.MachineTopicPrefix
+                };
             }
         }
 

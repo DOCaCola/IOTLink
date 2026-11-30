@@ -71,65 +71,12 @@ namespace IOTLinkService.Service.MQTT
                 return false;
             }
 
-            // No broker information
-            if ((_config.TCP == null || !_config.TCP.Enabled) && (_config.WebSocket == null || !_config.WebSocket.Enabled))
+            var mqttOptionBuilder = MqttConnectionOptions.CreateBuilder(_config, out string error);
+            if (mqttOptionBuilder == null)
             {
-                LoggerHelper.Error("MQTTClient::Init() - You need to configure TCP or WebSocket connection");
+                LoggerHelper.Error("MQTTClient::Init() - {0}", error);
                 return false;
             }
-
-            // Ambiguous broker information
-            if ((_config.TCP != null && _config.TCP.Enabled) && (_config.WebSocket != null && _config.WebSocket.Enabled))
-            {
-                LoggerHelper.Error("MQTTClient::Init() - You need to disable TCP or WebSocket connection. Cannot use both together.");
-                return false;
-            }
-
-            var mqttOptionBuilder = new MqttClientOptionsBuilder();
-
-            // Credentials
-            if (_config.Credentials != null && !string.IsNullOrWhiteSpace(this._config.Credentials.Username))
-                mqttOptionBuilder = mqttOptionBuilder.WithCredentials(this._config.Credentials.Username, this._config.Credentials.Password);
-
-            // TCP Connection
-            if (_config.TCP != null && _config.TCP.Enabled)
-            {
-                if (string.IsNullOrWhiteSpace(_config.TCP.Hostname))
-                {
-                    LoggerHelper.Warn("MQTTClient::Init() - MQTT TCP Hostname not configured yet.");
-                    return false;
-                }
-
-                mqttOptionBuilder = mqttOptionBuilder.WithTcpServer(_config.TCP.Hostname, _config.TCP.Port);
-
-                if (_config.TCP.Secure)
-                    mqttOptionBuilder = mqttOptionBuilder.WithTls(GetTlsOptions(_config.TCP.TlsConfig));
-            }
-
-            // WebSocket Connection
-            if (_config.WebSocket != null && _config.WebSocket.Enabled)
-            {
-                if (string.IsNullOrWhiteSpace(_config.WebSocket.URI))
-                {
-                    LoggerHelper.Warn("MQTTClient::Init() - MQTT WebSocket URI not configured yet.");
-                    return false;
-                }
-
-                mqttOptionBuilder = mqttOptionBuilder.WithWebSocketServer(_config.WebSocket.URI);
-
-                if (_config.WebSocket.Secure)
-                    mqttOptionBuilder = mqttOptionBuilder.WithTls(GetTlsOptions(_config.TCP.TlsConfig));
-            }
-
-            // Client ID
-            if (!string.IsNullOrEmpty(_config.ClientId))
-                mqttOptionBuilder = mqttOptionBuilder.WithClientId(_config.ClientId);
-            else
-                mqttOptionBuilder = mqttOptionBuilder.WithClientId(Environment.MachineName);
-
-            // Clean Session
-            if (_config.CleanSession)
-                mqttOptionBuilder = mqttOptionBuilder.WithCleanSession();
 
             _machineTopicPrefix = MQTTHelper.GetFullTopicName(_config.Prefix);
             _globalTopicPrefix = MQTTHelper.GetGlobalTopicName(_config.GlobalPrefix);
@@ -148,11 +95,6 @@ namespace IOTLinkService.Service.MQTT
                     LoggerHelper.Warn("MQTTClient::Init() - LWT Disabled - LWT disconnected message is empty or null. Fix your configuration.yaml");
                 }
             }
-
-            // Keep-Alive Period
-            if (_config.KeepAlivePeriod > 0)
-                mqttOptionBuilder = mqttOptionBuilder.WithKeepAlivePeriod(TimeSpan.FromSeconds(_config.KeepAlivePeriod));
-
 
             var managedMqttClientOptions = new ManagedMqttClientOptionsBuilder();
             managedMqttClientOptions = managedMqttClientOptions.WithMaxPendingMessages(_config.MaxPendingMessages);
@@ -579,62 +521,15 @@ namespace IOTLinkService.Service.MQTT
         /// Return the broker information
         /// </summary>
         /// <returns>String containing the broker information</returns>
-        private string GetBrokerInfo()
+        internal string GetBrokerInfo()
         {
-            if (_config.WebSocket != null && _config.WebSocket.Enabled)
-            {
-                if (_config.WebSocket.Secure)
-                    return string.Format("wss://{0}", _config.WebSocket.URI);
-                else
-                    return string.Format("ws://{0}", _config.WebSocket.URI);
-            }
-
-            if (_config.TCP != null && _config.TCP.Enabled)
-            {
-                if (_config.TCP.Secure)
-                    return string.Format("tls://{0}:{1}", _config.TCP.Hostname, _config.TCP.Port);
-                else
-                    return string.Format("tcp://{0}:{1}", _config.TCP.Hostname, _config.TCP.Port);
-            }
-
-            return "Unknown";
+            return MqttConnectionOptions.GetBrokerInfo(_config);
         }
 
-        private MqttClientOptionsBuilderTlsParameters GetTlsOptions(MqttConfig.TlsConfig tlsConfig)
-        {
-            return new MqttClientOptionsBuilderTlsParameters()
-            {
-                UseTls = true,
-                AllowUntrustedCertificates = tlsConfig.AllowUntrustedCertificates,
-                IgnoreCertificateChainErrors = tlsConfig.IgnoreCertificateChainErrors,
-                IgnoreCertificateRevocationErrors = tlsConfig.IgnoreCertificateRevocationErrors,
-                Certificates = GetCertificateList(tlsConfig)
-            };
-        }
-
-        private List<X509Certificate> GetCertificateList(MqttConfig.TlsConfig tlsConfig)
-        {
-            List<X509Certificate> certList = new List<X509Certificate>();
-            if (!string.IsNullOrWhiteSpace(tlsConfig.CACertificate))
-            {
-                X509Certificate caCert = X509Certificate.CreateFromCertFile(tlsConfig.CACertificate);
-                certList.Add(caCert);
-            }
-
-            if (!string.IsNullOrWhiteSpace(tlsConfig.ClientCertificate))
-            {
-                X509Certificate clientCert;
-
-                if (string.IsNullOrWhiteSpace(tlsConfig.ClientCertificatePassword))
-                    clientCert = new X509Certificate2(tlsConfig.ClientCertificate);
-                else
-                    clientCert = new X509Certificate2(tlsConfig.ClientCertificate, tlsConfig.ClientCertificatePassword);
-
-                certList.Add(clientCert);
-            }
-
-            return certList;
-        }
+        /// <summary>
+        /// Topic prefix used for this machine, for example IOTLink/WORKGROUP/PC/.
+        /// </summary>
+        internal string MachineTopicPrefix => _machineTopicPrefix;
 
         /// <summary>
         /// Return message topic string

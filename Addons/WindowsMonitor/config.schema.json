@@ -1,0 +1,130 @@
+{
+  "type": "object",
+  "title": "Windows Monitor",
+  "properties": {
+    "enabled": { "type": "boolean", "title": "Publish Windows statistics", "default": false },
+    "formats": {
+      "type": "object",
+      "title": "Formats",
+      "description": "Dates and times use .NET custom date and time format strings.",
+      "properties": {
+        "diskFormat": { "type": "string", "title": "Disk sizes", "default": "GB", "pattern": "^(B|KB|MB|GB|TB)(:[0-9]+)?$", "description": "Use B, KB, MB, GB or TB, optionally followed by :digits." },
+        "memoryFormat": { "type": "string", "title": "Memory sizes", "default": "MB", "pattern": "^(B|KB|MB|GB|TB)(:[0-9]+)?$", "description": "Use B, KB, MB, GB or TB, optionally followed by :digits." },
+        "dateFormat": { "type": "string", "title": "Date", "default": "yyyy-MM-dd" },
+        "timeFormat": { "type": "string", "title": "Time", "default": "HH:mm:ss" },
+        "dateTimeFormat": { "type": "string", "title": "Date and time", "default": "yyyy-MM-dd HH:mm:ss" }
+      }
+    },
+    "monitors": {
+      "type": "object",
+      "title": "Monitors",
+      "properties": {
+        "CPU": {
+          "type": "object",
+          "title": "CPU usage",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Enabled", "default": false },
+            "interval": { "type": "integer", "title": "Interval (seconds)", "default": 60, "minimum": 1 },
+            "cacheable": { "type": "boolean", "title": "Publish only changes", "default": false }
+          }
+        },
+        "Memory": {
+          "type": "object",
+          "title": "Memory",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Enabled", "default": false },
+            "interval": { "type": "integer", "title": "Interval (seconds)", "default": 60, "minimum": 1 },
+            "cacheable": { "type": "boolean", "title": "Publish only changes", "default": false },
+            "formats": {
+              "type": "object",
+              "title": "Format",
+              "properties": {
+                "memoryFormat": { "type": "string", "title": "Memory sizes", "pattern": "^(B|KB|MB|GB|TB)(:[0-9]+)?$", "description": "Leave empty to use the default format." }
+              }
+            }
+          }
+        },
+        "HardDrive": {
+          "type": "object",
+          "title": "Drives",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Enabled", "default": false },
+            "interval": { "type": "integer", "title": "Interval (seconds)", "default": 60, "minimum": 1 },
+            "cacheable": { "type": "boolean", "title": "Publish only changes", "default": false },
+            "formats": {
+              "type": "object",
+              "title": "Format",
+              "properties": {
+                "diskFormat": { "type": "string", "title": "Disk sizes", "pattern": "^(B|KB|MB|GB|TB)(:[0-9]+)?$", "description": "Leave empty to use the default format." }
+              }
+            }
+          }
+        },
+        "Power": {
+          "type": "object",
+          "title": "Power and battery",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Enabled", "default": false },
+            "interval": { "type": "integer", "title": "Interval (seconds)", "default": 60, "minimum": 1 },
+            "cacheable": { "type": "boolean", "title": "Publish only changes", "default": false }
+          }
+        },
+        "NetworkInfo": {
+          "type": "object",
+          "title": "Network adapters",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Enabled", "default": false },
+            "interval": { "type": "integer", "title": "Interval (seconds)", "default": 60, "minimum": 1 },
+            "cacheable": { "type": "boolean", "title": "Publish only changes", "default": false }
+          }
+        },
+        "SystemInfo": {
+          "type": "object",
+          "title": "Current user",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Enabled", "default": false },
+            "interval": { "type": "integer", "title": "Interval (seconds)", "default": 60, "minimum": 1 },
+            "cacheable": { "type": "boolean", "title": "Publish only changes", "default": false }
+          }
+        },
+        "IdleTime": {
+          "type": "object",
+          "title": "Idle time",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Enabled", "default": false },
+            "interval": { "type": "integer", "title": "Interval (seconds)", "default": 60, "minimum": 1 },
+            "cacheable": { "type": "boolean", "title": "Publish only changes", "default": false },
+            "inSeconds": { "type": "boolean", "title": "Publish in seconds", "default": false }
+          }
+        },
+        "Uptime": {
+          "type": "object",
+          "title": "Uptime and boot time",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Enabled", "default": false },
+            "interval": { "type": "integer", "title": "Interval (seconds)", "default": 60, "minimum": 1 },
+            "cacheable": { "type": "boolean", "title": "Publish only changes", "default": false },
+            "inSeconds": { "type": "boolean", "title": "Publish uptime in seconds", "default": false }
+          }
+        },
+        "Display-Info": {
+          "type": "object",
+          "title": "Displays",
+          "description": "Published whenever Windows reports a display change.",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Enabled", "default": false }
+          }
+        },
+        "Display-Screenshot": {
+          "type": "object",
+          "title": "Screenshots",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Enabled", "default": false },
+            "interval": { "type": "integer", "title": "Interval (seconds)", "default": 60, "minimum": 1, "description": "60 seconds or more is recommended." },
+            "cacheable": { "type": "boolean", "title": "Publish only changes", "default": false }
+          }
+        }
+      }
+    }
+  }
+}

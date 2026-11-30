@@ -5,6 +5,7 @@ using IOTLinkAPI.Platform.Events;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using YamlDotNet.Serialization;
 
@@ -94,16 +95,22 @@ namespace IOTLinkAPI.Configs
             configInfo.OnConfigReloadHandler += configReloadedHandler;
 
             LoggerHelper.Verbose("Setting up file system watcher: {0}", path);
-            if (configInfo.FileSystemWatcher == null)
+            lock (configInfo)
             {
-                LoggerHelper.Debug("Creating new watcher for {0}", path);
-
-                configInfo.FileSystemWatcher = new FileSystemWatcher(Path.GetDirectoryName(path), Path.GetFileName(path));
-                configInfo.FileSystemWatcher.NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.CreationTime;
-                configInfo.FileSystemWatcher.Changed += OnConfigChanged;
-                configInfo.FileSystemWatcher.Created += OnConfigChanged;
-                configInfo.FileSystemWatcher.EnableRaisingEvents = true;
+                if (!configInfo.IsWatching)
+                {
+                    LoggerHelper.Debug("Creating new watchers for {0}", path);
+                    WatchConfiguration(path, configInfo);
+                }
             }
+        }
+
+        /// <summary>
+        /// Reload the configuration when the file itself or one of its included files changes.
+        /// </summary>
+        private static void WatchConfiguration(string path, ConfigInfo configInfo)
+        {
+            configInfo.Watch(path, (sender, e) => OnConfigChanged(path, sender));
         }
 
         /// <summary>
@@ -121,7 +128,7 @@ namespace IOTLinkAPI.Configs
             if (reload == false && _configs.ContainsKey(path) && _configs[path].Config != null)
                 return _configs[path];
 
-            object config = LoadConfigurationFromFile(path);
+            object config = LoadConfigurationFromFile(path, out IReadOnlyCollection<string> includedFiles);
             if (config == null)
             {
                 LoggerHelper.Error("Configuration file not found: {0}", path);
@@ -129,9 +136,9 @@ namespace IOTLinkAPI.Configs
             }
 
             if (!_configs.ContainsKey(path))
-                _configs.Add(path, new ConfigInfo(config));
+                _configs.Add(path, new ConfigInfo(config, includedFiles));
             else
-                _configs[path].SetConfig(config);
+                _configs[path].SetConfig(config, includedFiles);
 
             return _configs[path];
         }
@@ -140,9 +147,11 @@ namespace IOTLinkAPI.Configs
         /// Load the configuration object from its file.
         /// </summary>
         /// <param name="path">String containing the configuration file path</param>
+        /// <param name="includedFiles">Full paths of the files pulled in with !include</param>
         /// <returns></returns>
-        private static object LoadConfigurationFromFile(string path)
+        private static object LoadConfigurationFromFile(string path, out IReadOnlyCollection<string> includedFiles)
         {
+            includedFiles = Array.Empty<string>();
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
                 return null;
 
@@ -156,19 +165,21 @@ namespace IOTLinkAPI.Configs
                 using (StringReader reader = new StringReader(configText))
                 {
                     var builder = new DeserializerBuilder();
-
-                    var includeNodeDeserializer = new YamlIncludeNodeDeserializer(new YamlIncludeNodeDeserializerOptions
+                    var includeOptions = new YamlIncludeNodeDeserializerOptions
                     {
                         DirectoryName = Path.GetDirectoryName(path),
                         Deserializer = builder.Build()
-                    });
+                    };
+                    var includeNodeDeserializer = new YamlIncludeNodeDeserializer(includeOptions);
 
                     var deserializer = new DeserializerBuilder()
                         .WithTagMapping(YamlIncludeNodeDeserializer.TAG, typeof(IncludeRef))
                         .WithNodeDeserializer(includeNodeDeserializer, s => s.OnTop())
                         .Build();
 
-                    return deserializer.Deserialize<object>(reader);
+                    object config = deserializer.Deserialize<object>(reader);
+                    includedFiles = includeOptions.IncludedFiles.ToArray();
+                    return config;
                 }
             }
             catch (Exception ex)
@@ -182,38 +193,35 @@ namespace IOTLinkAPI.Configs
         /// <summary>
         /// Handle configuration file changes.
         /// </summary>
+        /// <param name="path">Full path of the configuration file that owns the changed file</param>
         /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private static void OnConfigChanged(object sender, FileSystemEventArgs e)
+        private static void OnConfigChanged(string path, object sender)
         {
-            string path = e.FullPath;
-            if (!_configs.ContainsKey(path))
-            {
-                LoggerHelper.Error("File {0} is being watched, but there is no handler for it.", path);
-                return;
-            }
-
             var watched = _configs[path];
             lock (watched)
             {
                 // Coalesce writes while the editor finishes saving. Watch again before reading
                 // so an edit during parsing or a long-running reload handler is queued.
-                watched.FileSystemWatcher.EnableRaisingEvents = false;
+                watched.SetWatching(false);
                 try
                 {
                     Thread.Sleep(3000);
                 }
                 finally
                 {
-                    watched.FileSystemWatcher.EnableRaisingEvents = true;
+                    watched.SetWatching(true);
                 }
 
+                IReadOnlyCollection<string> previousIncludes = watched.IncludedFiles;
                 ConfigInfo configInfo = GetConfiguration(path, true);
                 if (configInfo == null)
                 {
                     LoggerHelper.Info("Configuration file {0} cannot be reloaded.", path);
                     return;
                 }
+
+                if (!configInfo.IncludedFiles.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(previousIncludes))
+                    WatchConfiguration(path, configInfo);
 
                 LoggerHelper.Debug("Firing events for reloaded configuration file {0}", path);
                 configInfo.Raise_OnConfigReloadHandler(sender, new ConfigReloadEventArgs

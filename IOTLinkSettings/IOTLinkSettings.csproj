@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyTitle>IOT Link Settings</AssemblyTitle>
+    <Product>IOT Link</Product>
+    <ApplicationIcon>..\IOTLink\application.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IOTLinkAPI\IOTLinkAPI.csproj" />
+    <InternalsVisibleTo Include="IOTLinkService.Tests" />
+    <None Include="..\Assets\configuration.schema.json" Link="configuration.schema.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -8,9 +8,14 @@ namespace IOTLinkAPI.Configs
 {
     public class ConfigInfo
     {
-        public Configuration Config { get; set; }
+        private readonly List<FileSystemWatcher> _watchers = new List<FileSystemWatcher>();
 
-        public FileSystemWatcher FileSystemWatcher { get; set; }
+        public Configuration Config { get; private set; }
+
+        /// <summary>
+        /// Full paths of the files pulled in with !include.
+        /// </summary>
+        public IReadOnlyCollection<string> IncludedFiles { get; private set; }
 
         public ConfigType ConfigType { get; set; }
 
@@ -21,14 +26,45 @@ namespace IOTLinkAPI.Configs
             OnConfigReloadHandler?.Invoke(sender, e);
         }
 
-        public ConfigInfo(object config)
+        public ConfigInfo(object config, IReadOnlyCollection<string> includedFiles)
         {
-            SetConfig(config);
+            SetConfig(config, includedFiles);
         }
 
-        public void SetConfig(object config)
+        public void SetConfig(object config, IReadOnlyCollection<string> includedFiles)
         {
             Config = Configuration.BuildConfiguration(null, config);
+            IncludedFiles = includedFiles;
+        }
+
+        internal bool IsWatching => _watchers.Count > 0;
+
+        /// <summary>
+        /// Watch the configuration file and every included file, replacing previous watchers.
+        /// </summary>
+        internal void Watch(string path, FileSystemEventHandler onChanged)
+        {
+            foreach (FileSystemWatcher watcher in _watchers)
+                watcher.Dispose();
+            _watchers.Clear();
+
+            var files = new List<string> { path };
+            files.AddRange(IncludedFiles);
+            foreach (string file in files)
+            {
+                var watcher = new FileSystemWatcher(Path.GetDirectoryName(file), Path.GetFileName(file));
+                watcher.NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.CreationTime;
+                watcher.Changed += onChanged;
+                watcher.Created += onChanged;
+                watcher.EnableRaisingEvents = true;
+                _watchers.Add(watcher);
+            }
+        }
+
+        internal void SetWatching(bool enabled)
+        {
+            foreach (FileSystemWatcher watcher in _watchers)
+                watcher.EnableRaisingEvents = enabled;
         }
     }
 }

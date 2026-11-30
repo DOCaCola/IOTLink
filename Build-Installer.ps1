@@ -10,7 +10,7 @@ try {
     if (!(Test-Path -LiteralPath $CompilerPath -PathType Leaf)) {
         throw "Inno Setup compiler missing at $CompilerPath. Supply -CompilerPath to select it."
     }
-    foreach ($project in 'IOTLink/IOTLinkService.csproj', 'IOTLinkAgent/IOTLinkAgent.csproj') {
+    foreach ($project in 'IOTLink/IOTLinkService.csproj', 'IOTLinkAgent/IOTLinkAgent.csproj', 'IOTLinkSettings/IOTLinkSettings.csproj') {
         dotnet publish $project -c Release -r win-x64 --self-contained true -o "$stage/app"
         if ($LASTEXITCODE -ne 0) { throw "Publishing $project failed." }
     }

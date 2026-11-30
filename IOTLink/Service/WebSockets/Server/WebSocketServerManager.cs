@@ -14,7 +14,6 @@ namespace IOTLinkService.Service.WebSockets.Server
 {
     internal class WebSocketServerManager
     {
-        public const string WEBSOCKET_URI = "ws://localhost:9799";
         private static WebSocketServerManager _instance;
 
         private WebSocketServer _server;
@@ -46,7 +45,7 @@ namespace IOTLinkService.Service.WebSockets.Server
 
             _server = new WebSocketServer();
             _server.OnMessageHandler += OnMessage;
-            _server.Start(WEBSOCKET_URI);
+            _server.Start(WebSocketEndpoint.URI);
 
             SetupTimer();
         }
@@ -200,10 +199,28 @@ namespace IOTLinkService.Service.WebSockets.Server
                     ParsePublishMessage(data);
                     break;
 
+                case RequestTypeClient.REQUEST_SERVICE_STATUS:
+                    SendServiceStatus(clientId);
+                    break;
+
                 default:
                     LoggerHelper.Warn("ParseClientRequest - Invalid Request Type: {0}", type);
                     break;
             }
+        }
+
+        private void SendServiceStatus(string clientId)
+        {
+            ServiceStatus status = MQTTClientManager.GetInstance().GetStatus();
+            status.Version = AssemblyHelper.GetCurrentVersion();
+            status.Agents = _clients.Select(x => x.UserName).ToList();
+
+            var msg = new
+            {
+                messageType = MessageType.SERVER_RESPONSE,
+                content = new { type = ResponseTypeServer.RESPONSE_SERVICE_STATUS, data = status }
+            };
+            _server?.SendMessage(clientId, JsonConvert.SerializeObject(msg, Formatting.None));
         }
 
         internal void ParseClientConnected(string clientId, dynamic data)

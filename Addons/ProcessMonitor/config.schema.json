@@ -1,0 +1,71 @@
+{
+  "type": "object",
+  "title": "Process Monitor",
+  "properties": {
+    "enabled": { "type": "boolean", "title": "Publish process state", "default": false },
+    "formats": {
+      "type": "object",
+      "title": "Formats",
+      "properties": {
+        "memoryFormat": { "type": "string", "title": "Memory sizes", "default": "MB", "pattern": "^(B|KB|MB|GB|TB)(:[0-9]+)?$", "description": "Use B, KB, MB, GB or TB, optionally followed by :digits." },
+        "dateTimeFormat": { "type": "string", "title": "Date and time", "default": "yyyy-MM-dd HH:mm:ss" },
+        "uptimeInSeconds": { "type": "boolean", "title": "Publish uptime in seconds", "default": false }
+      }
+    },
+    "monitors": {
+      "type": "object",
+      "title": "Monitors",
+      "description": "Each monitor publishes the state of the processes it matches. Monitors added from a template store their settings in the template file.",
+      "x-templates": "apps/*.yaml",
+      "x-newEntry": {
+        "processes": [ "{name}" ],
+        "windows": [],
+        "classnames": [],
+        "configs": {
+          "enabled": true,
+          "discoverable": true,
+          "advancedMode": false,
+          "displayName": "{name}",
+          "cacheable": true,
+          "compareType": 0,
+          "interval": 10
+        }
+      },
+      "additionalProperties": {
+        "type": "object",
+        "title": "Monitor",
+        "properties": {
+          "processes": { "type": "array", "title": "Process names", "items": { "type": "string" }, "x-processPicker": true, "description": "One per line, without .exe." },
+          "windows": { "type": "array", "title": "Window titles", "items": { "type": "string" }, "description": "Regular expressions, one per line." },
+          "classnames": { "type": "array", "title": "Window class names", "items": { "type": "string" }, "description": "Regular expressions, one per line." },
+          "configs": {
+            "type": "object",
+            "title": "Options",
+            "required": [ "interval" ],
+            "properties": {
+              "enabled": { "type": "boolean", "title": "Enabled", "default": false },
+              "discoverable": { "type": "boolean", "title": "Home Assistant discovery", "default": false },
+              "advancedMode": { "type": "boolean", "title": "Discover memory, CPU and other details", "default": false },
+              "displayName": { "type": "string", "title": "Display name", "description": "Name shown in Home Assistant." },
+              "cacheable": { "type": "boolean", "title": "Publish only changes", "default": false },
+              "compareType": {
+                "type": "integer",
+                "title": "Window matching",
+                "default": 0,
+                "enum": [ 0, 1, 2, 3, 4 ],
+                "x-enumNames": [
+                  "All windows and all class names",
+                  "All windows or all class names",
+                  "All windows and at least one class name",
+                  "All class names and at least one window",
+                  "At least one window or at least one class name"
+                ]
+              },
+              "interval": { "type": "integer", "title": "Interval (seconds)", "minimum": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

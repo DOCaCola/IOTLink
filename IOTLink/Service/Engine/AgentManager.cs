@@ -1,7 +1,7 @@
 ﻿using IOTLinkAPI.Helpers;
 using IOTLinkAPI.Platform;
+using IOTLinkAPI.Platform.WebSocket;
 using IOTLinkAPI.Platform.Windows;
-using IOTLinkService.Service.WebSockets.Server;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -162,7 +162,7 @@ namespace IOTLinkService.Service.Engine
             PlatformHelper.Run(new RunInfo
             {
                 Application = Path.Combine(PathHelper.BaseAppPath(), PathHelper.APP_AGENT_NAME + ".exe"),
-                CommandLine = "--agent " + WebSocketServerManager.WEBSOCKET_URI,
+                CommandLine = "--agent " + WebSocketEndpoint.URI,
                 WorkingDir = PathHelper.BaseAppPath(),
                 SessionId = sessionId
             });

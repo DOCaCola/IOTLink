@@ -1,0 +1,119 @@
+{
+  "type": "object",
+  "title": "IOT Link",
+  "properties": {
+    "mqtt": {
+      "type": "object",
+      "title": "MQTT",
+      "properties": {
+        "tcp": {
+          "type": "object",
+          "title": "TCP connection",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Connect over TCP", "default": true },
+            "hostname": { "type": "string", "title": "Broker host", "default": "localhost" },
+            "port": { "type": "integer", "title": "Port", "default": 1883, "minimum": 1, "maximum": 65535 },
+            "secure": { "type": "boolean", "title": "Use TLS", "default": false },
+            "tlsConfig": {
+              "type": "object",
+              "title": "TLS",
+              "properties": {
+                "allowUntrustedCertificates": { "type": "boolean", "title": "Allow untrusted certificates", "default": false },
+                "ignoreCertificateChainErrors": { "type": "boolean", "title": "Ignore certificate chain errors", "default": false },
+                "ignoreCertificateRevocationErrors": { "type": "boolean", "title": "Ignore certificate revocation errors", "default": false },
+                "caCertificate": { "type": "string", "title": "CA certificate", "format": "file" },
+                "clientCertificate": { "type": "string", "title": "Client certificate", "format": "file" },
+                "clientCertificatePassword": { "type": "string", "title": "Client certificate password", "format": "password" }
+              }
+            }
+          }
+        },
+        "websocket": {
+          "type": "object",
+          "title": "WebSocket connection",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Connect over WebSocket", "default": false },
+            "uri": { "type": "string", "title": "Broker URI", "description": "For example broker.local:8080/mqtt, without ws:// or wss://." },
+            "secure": { "type": "boolean", "title": "Use TLS", "default": false },
+            "tlsConfig": {
+              "type": "object",
+              "title": "TLS",
+              "properties": {
+                "allowUntrustedCertificates": { "type": "boolean", "title": "Allow untrusted certificates", "default": false },
+                "ignoreCertificateChainErrors": { "type": "boolean", "title": "Ignore certificate chain errors", "default": false },
+                "ignoreCertificateRevocationErrors": { "type": "boolean", "title": "Ignore certificate revocation errors", "default": false },
+                "caCertificate": { "type": "string", "title": "CA certificate", "format": "file" },
+                "clientCertificate": { "type": "string", "title": "Client certificate", "format": "file" },
+                "clientCertificatePassword": { "type": "string", "title": "Client certificate password", "format": "password" }
+              }
+            }
+          }
+        },
+        "credentials": {
+          "type": "object",
+          "title": "Credentials",
+          "properties": {
+            "username": { "type": "string", "title": "User name" },
+            "password": { "type": "string", "title": "Password", "format": "password" }
+          }
+        },
+        "clientId": { "type": "string", "title": "Client ID", "description": "Leave empty to let the broker assign one." },
+        "prefix": { "type": "string", "title": "Topic prefix", "default": "IOTLink", "description": "Topics of this computer start with <prefix>/<domain>/<computer>." },
+        "globalPrefix": { "type": "string", "title": "Global topic prefix", "default": "IOTLink/all", "description": "Topic for commands sent to every computer." },
+        "cleanSession": { "type": "boolean", "title": "Clean session", "default": true },
+        "keepAlivePeriod": { "type": "integer", "title": "Keep-alive period (seconds)", "default": 60, "minimum": 0 },
+        "autoReconnectDelay": { "type": "integer", "title": "Reconnect delay (seconds)", "default": 10, "minimum": 0 },
+        "maxPendingMessages": { "type": "integer", "title": "Maximum queued messages", "default": 10, "minimum": 1, "description": "Messages kept while the broker is not connected." },
+        "messages": {
+          "type": "object",
+          "title": "Messages",
+          "properties": {
+            "qos": { "type": "integer", "title": "QoS", "default": 1, "enum": [ 0, 1, 2 ], "x-enumNames": [ "0 - At most once", "1 - At least once", "2 - Exactly once" ] },
+            "retain": { "type": "boolean", "title": "Retain messages", "default": false }
+          }
+        },
+        "lwt": {
+          "type": "object",
+          "title": "Availability (last will)",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Publish availability", "default": true },
+            "qos": { "type": "integer", "title": "QoS", "default": 1, "enum": [ 0, 1, 2 ], "x-enumNames": [ "0 - At most once", "1 - At least once", "2 - Exactly once" ] },
+            "retain": { "type": "boolean", "title": "Retain availability", "default": false },
+            "connectMsg": { "type": "string", "title": "Online message", "default": "ON" },
+            "disconnectMsg": { "type": "string", "title": "Offline message", "default": "OFF" }
+          }
+        },
+        "discovery": {
+          "type": "object",
+          "title": "Home Assistant discovery",
+          "properties": {
+            "enabled": { "type": "boolean", "title": "Publish discovery messages", "default": true },
+            "topicPrefix": { "type": "string", "title": "Discovery prefix", "default": "homeassistant" },
+            "domainPrefix": { "type": "boolean", "title": "Add the Windows domain to entity IDs", "default": false }
+          }
+        }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "title": "Logging",
+      "properties": {
+        "enabled": { "type": "boolean", "title": "Write log files", "default": true },
+        "level": {
+          "type": "integer",
+          "title": "Level",
+          "default": 4,
+          "enum": [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ],
+          "x-enumNames": [ "0 - Disabled", "1 - Critical", "2 - Error", "3 - Warning", "4 - Info", "5 - Verbose", "6 - Debug", "7 - Debug within loops", "8 - Trace", "9 - Trace within loops", "10 - Data dumping" ]
+        }
+      }
+    },
+    "addons": {
+      "type": "object",
+      "title": "Add-ons",
+      "properties": {
+        "enabled": { "type": "boolean", "title": "Load add-ons", "default": true, "x-restartRequired": true, "description": "Takes effect after the service restarts." }
+      }
+    }
+  }
+}

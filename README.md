@@ -8,6 +8,7 @@ IOT Link is a full featured service for connecting devices with IOT enabled serv
 - Open source software.
 - Download the Windows installer from [GitHub Releases](https://github.com/DOCaCola/IOTLink/releases/latest).
 - Minimal configuration setup.
+- Edit the engine and add-on settings with **IOT Link Settings** from the Start menu. An add-on gets a settings form when it ships a `config.schema.json` next to its `config.yaml`. The WindowsMonitor and ProcessMonitor schemas show the supported format.
 - Changes to engine configuration will be reloaded **automatically**.
 - Widely customizable using [Addons](https://gitlab.com/iotlink/iotlink/wikis/Addons/Home).
 - Fully working as a **Windows Service** to provide reliable data as soon as the windows boot up, without having to wait for a windows user logon.
@@ -23,7 +24,7 @@ dotnet build IOTLink.sln -c Release
 dotnet test IOTLink.sln -c Release --no-build
 ```
 
-To package the service, agent and bundled add-ons, install Inno Setup 6 and run `./Build-Installer.ps1`. The installer is written to `Setup/`. The script accepts `-CompilerPath` for a custom Inno Setup installation.
+To package the service, agent, settings app and bundled add-ons, install Inno Setup 6 and run `./Build-Installer.ps1`. The installer is written to `Setup/`. The script accepts `-CompilerPath` for a custom Inno Setup installation.
 
 ### More Information.
 

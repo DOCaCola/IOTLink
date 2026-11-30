@@ -9,6 +9,9 @@ namespace IOTLinkAPI.Common.Yaml
 
         public string DirectoryName { get; set; }
 
-        public IList<IncludeRef> includeRefs { get; set; }
+        /// <summary>
+        /// Full paths of the files included while deserializing.
+        /// </summary>
+        public ISet<string> IncludedFiles { get; } = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
     }
 }

@@ -4,6 +4,7 @@
 #define APP_DIR_NAME     "IOTLink"
 #define APP_AGENT_NAME   "IOTLinkAgent.exe"
 #define APP_SERVICE_NAME "IOTLinkService.exe"
+#define APP_SETTINGS_NAME "IOTLinkSettings.exe"
 #define APP_VERSION      "3.0.0"
 #ifndef StageDir
 #error Build the installer with Build-Installer.ps1
@@ -69,16 +70,20 @@ Source: "Addons\Commands\Assets\*";                                            D
 ; Addon - Windows Monitor
 Source: "Addons\WindowsMonitor\addon.yaml";                                    DestDir: "{commonappdata}\{#APP_DIR_NAME}\Addons\WindowsMonitor"; Flags: onlyifdoesntexist;                  Permissions: everyone-full;  Tasks: Addons\WindowsMonitor
 Source: "Addons\WindowsMonitor\config.yaml";                                   DestDir: "{commonappdata}\{#APP_DIR_NAME}\Addons\WindowsMonitor"; Flags: onlyifdoesntexist;               Permissions: everyone-full;  Tasks: Addons\WindowsMonitor
+Source: "Addons\WindowsMonitor\config.schema.json";                            DestDir: "{commonappdata}\{#APP_DIR_NAME}\Addons\WindowsMonitor"; Flags: ignoreversion;                  Permissions: everyone-full;  Tasks: Addons\WindowsMonitor
 Source: "{#StageDir}\addons\WindowsMonitor\WindowsMonitor.dll";                DestDir: "{commonappdata}\{#APP_DIR_NAME}\Addons\WindowsMonitor"; Flags: ignoreversion;                  Permissions: everyone-full;  Tasks: Addons\WindowsMonitor
 Source: "Addons\WindowsMonitor\Assets\*";                                      DestDir: "{commonappdata}\{#APP_DIR_NAME}\Addons\WindowsMonitor"; Flags: ignoreversion recursesubdirs;   Permissions: everyone-full;  Tasks: Addons\WindowsMonitor
 
 ; Addon - Process Monitor
 Source: "Addons\ProcessMonitor\addon.yaml";                                    DestDir: "{commonappdata}\{#APP_DIR_NAME}\Addons\ProcessMonitor"; Flags: onlyifdoesntexist;                  Permissions: everyone-full;  Tasks: Addons\ProcessMonitor
 Source: "Addons\ProcessMonitor\config.yaml";                                   DestDir: "{commonappdata}\{#APP_DIR_NAME}\Addons\ProcessMonitor"; Flags: onlyifdoesntexist;               Permissions: everyone-full;  Tasks: Addons\ProcessMonitor
+Source: "Addons\ProcessMonitor\config.schema.json";                            DestDir: "{commonappdata}\{#APP_DIR_NAME}\Addons\ProcessMonitor"; Flags: ignoreversion;                  Permissions: everyone-full;  Tasks: Addons\ProcessMonitor
 Source: "{#StageDir}\addons\ProcessMonitor\ProcessMonitor.dll";                DestDir: "{commonappdata}\{#APP_DIR_NAME}\Addons\ProcessMonitor"; Flags: ignoreversion;                  Permissions: everyone-full;  Tasks: Addons\ProcessMonitor
 Source: "Addons\ProcessMonitor\Assets\*";                                      DestDir: "{commonappdata}\{#APP_DIR_NAME}\Addons\ProcessMonitor"; Flags: onlyifdoesntexist recursesubdirs;   Permissions: everyone-full;  Tasks: Addons\ProcessMonitor
 
 [Icons]
+; Settings
+Name: "{group}\IOT Link Settings";            Filename: "{app}\{#APP_SETTINGS_NAME}";                                    WorkingDir: "{app}"
 ; Service Install/Uninstall
 Name: "{group}\Install Windows Service";      Filename: "{app}\{#APP_SERVICE_NAME}";                                     IconFilename: "{app}\Icons\install_service.ico";    WorkingDir: "{app}"; Parameters: "--install";     AfterInstall: SetElevationBit('{group}\Install Windows Service.lnk')
 Name: "{group}\Uninstall Windows Service";    Filename: "{app}\{#APP_SERVICE_NAME}";                                     IconFilename: "{app}\Icons\uninstall_service.ico";  WorkingDir: "{app}"; Parameters: "--uninstall";   AfterInstall: SetElevationBit('{group}\Uninstall Windows Service.lnk')

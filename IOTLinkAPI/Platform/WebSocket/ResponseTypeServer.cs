@@ -2,5 +2,6 @@
 {
     public enum ResponseTypeServer
     {
+        RESPONSE_SERVICE_STATUS
     }
 }

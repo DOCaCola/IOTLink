@@ -16,5 +16,6 @@
     <ProjectReference Include="..\..\IOTLink\IOTLinkService.csproj" />
     <ProjectReference Include="..\..\IOTLinkAgent\IOTLinkAgent.csproj" />
     <ProjectReference Include="..\..\IOTLinkAPI\IOTLinkAPI.csproj" />
+    <ProjectReference Include="..\..\IOTLinkSettings\IOTLinkSettings.csproj" />
   </ItemGroup>
 </Project>
